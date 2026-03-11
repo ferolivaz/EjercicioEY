@@ -1,0 +1,132 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+
+
+
+/* --- Paleta de Colores EY --- */
+:root {
+    --ey-yellow: #FFE600;
+    --ey-black: #2E2E38;
+    --ey-gray-light: #F6F6FA;
+    --ey-gray-border: #C4C4CD;
+    --ey-font: 'Interstate', Arial, sans-serif; /* Fuente corporativa de EY */
+}
+
+/* Contenedor del Modal / Formulario */
+.modal-content {
+    border: none;
+    border-radius: 0; /* EY usa bordes rectos para un look más serio */
+    font-family: var(--ey-font);
+}
+
+.modal-header {
+    background-color: white;
+    border-bottom: 4px solid var(--ey-yellow); /* Detalle distintivo superior */
+    padding: 1.5rem;
+}
+
+.modal-title {
+    font-weight: 700;
+    color: var(--ey-black);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Inputs y Form-groups */
+.form-label {
+    font-weight: 600;
+    color: var(--ey-black);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    border-radius: 0;
+    border: 1px solid var(--ey-gray-border);
+    padding: 0.75rem;
+    background-color: var(--ey-gray-light);
+    transition: all 0.2s ease-in-out;
+}
+
+    .form-control:focus {
+        background-color: #fff;
+        border-color: var(--ey-black);
+        box-shadow: none; /* Eliminamos el resplandor de Bootstrap */
+        outline: 2px solid var(--ey-yellow);
+    }
+
+/* Botones estilo EY */
+.btn-primary {
+    background-color: var(--ey-black) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: 700;
+    padding: 0.8rem 2rem;
+    border-radius: 0;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    transition: background-color 0.3s;
+}
+
+    .btn-primary:hover {
+        background-color: #1a1a24 !important;
+        border-bottom: 4px solid var(--ey-yellow) !important;
+    }
+
+.btn-secondary {
+    background-color: transparent !important;
+    border: 1px solid var(--ey-black) !important;
+    color: var(--ey-black) !important;
+    border-radius: 0;
+    padding: 0.8rem 2rem;
+    font-weight: 600;
+}
+
+    .btn-secondary:hover {
+        background-color: var(--ey-gray-light) !important;
+    }
+
+/* Validaciones */
+.text-danger {
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-top: 0.25rem;
+    display: block;
+}
+
+/* Checkbox Personalizado */
+.form-check-input:checked {
+    background-color: var(--ey-black);
+    border-color: var(--ey-black);
+}

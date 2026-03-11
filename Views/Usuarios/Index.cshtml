@@ -1,0 +1,157 @@
+﻿@model IEnumerable<Usuario>
+@{
+    ViewData["Title"] = "Home Page";
+}
+<!-- Botón Nuevo -->
+<button type="button" class="btn btn-primary" onclick="abrirModal(0)">Crear Cuenta</button>
+
+
+<!-- Lista de Usuarios -->
+<div class="card mt-4">
+    <div class="card-header bg-dark text-white">
+        <h5>Lista de Usuarios</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover table-bordered">
+            <thead class="table-light">
+                <tr>
+                    @* <th>ID</th> *@
+                    <th>Nombre Completo</th>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Estatus</th>
+                    <th>Fecha Alta</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        @* <td>@item.Id</td> *@
+                        <td>@item.NombreCompleto</td>
+                        <td>@item.UserName</td>
+                        <td>@item.Correo</td>
+                        <td>
+                            @if (item.Estatus)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactivo</span>
+                            }
+                        </td>
+                        <td>@item.FechaAlta.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <!-- Aquí pasamos el ID real del usuario al script que ya tienes -->
+                            <button class="btn btn-warning btn-sm" onclick="abrirModal(@item.Id)">
+                                <i class="bi bi-pencil"></i> Editar 
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+
+
+<!-- Estructura del Modal -->
+<div class="modal fade" id="usuarioModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div id="modalBody">
+                <!-- Aquí se carga el contenido dinámico -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+       
+        function abrirModal(id) {
+            // 1. Limpiamos y mostramos el spinner
+            $("#modalBody").html('<div class="text-center"><div class="spinner-border" role="status"></div></div>');
+
+            // Forzamos la apertura del modal usando el objeto nativo de Bootstrap
+            var myModal = new bootstrap.Modal(document.getElementById('usuarioModal'));
+            myModal.show();
+
+            // 2. Petición AJAX
+            $.ajax({
+                url: '@Url.Action("GetForm", "Usuarios")',
+                type: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    $("#modalBody").html(data);
+
+            // Verificamos que las librerías existan
+            if (typeof $.validator !== 'undefined' && typeof $.validator.unobtrusive !== 'undefined') {
+                var $form = $("#usuarioForm");
+        
+                // 1. Limpiamos datos de validación previos para que no haya conflictos
+                $form.removeData("validator");
+                $form.removeData("unobtrusiveValidation");
+        
+                // 2. Aplicamos el parseo de nuevo
+                $.validator.unobtrusive.parse($form);
+        
+                console.log("Validación re-activada correctamente.");
+            } else {
+                console.error("Las librerías de validación no están cargadas.");
+            }
+
+                
+                },
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert("Error al cargar el formulario. Status: " + xhr.status);
+                }
+            });
+        }
+
+                                    //------------------------------------------------------------------------------------------
+    function guardarUsuario() {
+    // 1. Validar el formulario (DataAnnotations)
+    var form = $("#usuarioForm");
+    
+    // Si el formulario no es válido según las reglas de .NET, no continúa
+    if (!form.valid()) {
+        return false;
+    }
+
+    // 2. Serializar los datos (convierte los inputs en un formato que C# entiende)
+    var formData = form.serialize();
+
+    // 3. Petición POST con AJAX
+    $.ajax({
+        url: '@Url.Action("Save", "Usuarios")',
+        type: 'POST',
+        data: formData,
+        success: function (response) {
+            if (response.success) {
+                // 4. Si todo salió bien:
+                $("#usuarioModal").modal("hide"); // Cerramos el modal
+                alert("Usuario guardado correctamente");
+                location.reload(); // Recargamos la tabla para ver el cambio
+            } else {
+                // Si el controlador detectó un error (ej. correo duplicado)
+                alert("Error: " + response.message);
+            }
+        },
+        error: function () {
+            alert("Error crítico al intentar conectar con el servidor.");
+        }
+    });
+}
+
+    </script>
+}
+

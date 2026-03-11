@@ -1,0 +1,109 @@
+﻿@model Usuario
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="d-flex flex-column justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="text-center">
+        <h3 class="fw-bold mb-4">Bienvenido a mi EY</h3>
+        <button type="button" class="btn btn-primary btn-lg" onclick="abrirModal(0)">Crear Cuenta</button>
+    </div>
+</div>
+
+
+<!-- Estructura del Modal -->
+<div class="modal fade" id="usuarioModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div id="modalBody">
+                <!-- Aquí se carga el contenido dinámico -->
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+                function abrirModal(id) {
+                    // 1. Limpiamos y mostramos el spinner
+                    $("#modalBody").html('<div class="text-center"><div class="spinner-border" role="status"></div></div>');
+
+                    // Forzamos la apertura del modal usando el objeto nativo de Bootstrap
+                    var myModal = new bootstrap.Modal(document.getElementById('usuarioModal'));
+                    myModal.show();
+
+                    // 2. Petición AJAX
+                    $.ajax({
+                        url: '@Url.Action("GetForm", "Usuarios")',
+                        type: 'GET',
+                        data: { id: id },
+                        success: function (data) {
+                            $("#modalBody").html(data);
+
+                    // Verificamos que las librerías existan
+                    if (typeof $.validator !== 'undefined' && typeof $.validator.unobtrusive !== 'undefined') {
+                        var $form = $("#usuarioForm");
+
+                        // 1. Limpiamos datos de validación previos para que no haya conflictos
+                        $form.removeData("validator");
+                        $form.removeData("unobtrusiveValidation");
+
+                        // 2. Aplicamos el parseo de nuevo
+                        $.validator.unobtrusive.parse($form);
+
+                        console.log("Validación re-activada correctamente.");
+                    } else {
+                        console.error("Las librerías de validación no están cargadas.");
+                    }
+
+
+                        },
+                        error: function (xhr) {
+                            console.error(xhr.responseText);
+                            alert("Error al cargar el formulario. Status: " + xhr.status);
+                        }
+                    });
+                }
+
+                                            //------------------------------------------------------------------------------------------
+            function guardarUsuario() {
+            // 1. Validar el formulario (DataAnnotations)
+            var form = $("#usuarioForm");
+
+            // Si el formulario no es válido según las reglas de .NET, no continúa
+            if (!form.valid()) {
+                return false;
+            }
+
+            // 2. Serializar los datos (convierte los inputs en un formato que C# entiende)
+            var formData = form.serialize();
+
+            // 3. Petición POST con AJAX
+            $.ajax({
+                url: '@Url.Action("Save", "Usuarios")',
+                type: 'POST',
+                data: formData,
+                success: function (response) {
+                    if (response.success) {
+                        // 4. Si todo salió bien:
+                        $("#usuarioModal").modal("hide"); // Cerramos el modal
+                        alert("Usuario guardado correctamente");
+                        location.reload(); // Recargamos la tabla para ver el cambio
+                    } else {
+                        // Si el controlador detectó un error (ej. correo duplicado)
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("Error crítico al intentar conectar con el servidor.");
+                }
+            });
+        }
+
+    </script>
+}
